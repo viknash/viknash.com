@@ -4,6 +4,10 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Added (publication links)
+- An external-link icon to the right of each publication title that has a known page: Goodreads (2010 book, supplied by the owner), Amazon (Game Programming Gems 6), and ACM Digital Library (DIMEA '07, Computers in Entertainment 4(2), and the 2005 IE '05 paper). Links come from the LinkedIn export, checked against web search results.
+- No verified page was found for four 2005 papers (GDTW, ICT Seminar, Bump-Mapping in JAVA, GPU Normals), so they show no icon.
+
 ### Changed (education section, card layout)
 - Moved the three education entries out of the timeline into their own **Education** section (with a nav link); the work timeline is now titled "Work Experience".
 - Featured project cards are image-first: the cover art fills the card and the text (title, dates, two-line summary, up to three tags) sits in the bottom ~25-30%. The full summary shows on hover or keyboard focus.

@@ -1025,8 +1025,9 @@ img {
 
 .pub-list li {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 56px 1fr 36px;
   gap: 16px;
+  align-items: start;
   color: var(--text-secondary);
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -1179,3 +1180,33 @@ img {
   background: var(--bg-secondary);
 }
 .education .timeline__marker { background: var(--bg-secondary); }
+
+/* Publication link icon (right of the title) */
+.pub__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  background: var(--bg-card);
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+a.pub__link:hover,
+a.pub__link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--hover);
+}
+
+.pub__link--none {
+  border-color: transparent;
+  background: none;
+}
+
+@media print {
+  .pub__link { display: none; }
+}
