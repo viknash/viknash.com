@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Blocks commits that contain credentials. Enabled by: git config core.hooksPath .githooks
+set -euo pipefail
+bad=0
+while IFS= read -r f; do
+  case "$f" in
+    .env.example|*.env.example) ;;
+    .env|*.env|.env.*|*.pem|*.key|id_rsa*|id_ed25519*|*.p12|*.pfx|.netrc|credentials.json|token.json|.browser-profile/*)
+      echo "pre-commit: refusing to commit credential file: $f" >&2; bad=1 ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM)
+pat='(-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|[0-9]{8,10}:[A-Za-z0-9_-]{35}|(password|passwd|secret|token|api[_-]?key)[A-Za-z0-9_]*[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'$[:space:]][^"'"'"'[:space:]]{7,}["'"'"'])'
+if git diff --cached -U0 --diff-filter=ACM | grep -E '^\+[^+]' | grep -Eiq "$pat"; then
+  echo "pre-commit: staged changes look like they contain a credential (token, key or password). Move it to .env." >&2; bad=1
+fi
+exit $bad

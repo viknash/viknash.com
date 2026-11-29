@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viknash - Resume</title>
+<meta name="description" content="Personal resume of Viknash.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #222222;
+    --muted: #5a5a5a;
+    --accent: #0b5cad;
+    --on-accent: #ffffff;
+    --border: #dcdcdc;
+    --header-bg: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151515;
+      --text: #e8e8e8;
+      --muted: #a8a8a8;
+      --accent: #6cb4ff;
+      --on-accent: #0a1a2a;
+      --border: #3a3a3a;
+      --header-bg: #202020;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  header {
+    background: var(--header-bg);
+    padding: 2rem 0;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 2.5rem; margin-bottom: 0.25rem; }
+  .title { font-size: 1.2rem; color: var(--accent); }
+  section { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  h2 {
+    color: var(--accent);
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid var(--accent);
+  }
+  .about p { font-size: 1.05rem; }
+  .job { margin-bottom: 1.25rem; break-inside: avoid; }
+  .job h3 { font-size: 1.15rem; color: var(--accent); }
+  .company { font-style: italic; }
+  .date { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .skills { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .skills li {
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .contact { list-style: none; display: grid; gap: 0.5rem; }
+  .contact span[aria-hidden] { margin-right: 0.5rem; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    h1 { font-size: 2rem; }
+    .skills { justify-content: center; }
+  }
+  @media print {
+    :root { --bg: #fff; --text: #000; --muted: #444; --accent: #000; --on-accent: #000; --border: #999; --header-bg: #fff; }
+    body { font-size: 11pt; line-height: 1.4; }
+    header { padding: 0 0 0.5rem; }
+    section { padding: 0.8rem 0; }
+    .container { max-width: none; padding: 0; }
+    .skills li { background: none; border: 1px solid #000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>Viknash</h1>
+    <p class="title">[Your title]</p>
+  </div>
+</header>
+
+<main class="container">
+  <section id="about" class="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <p>[A short introduction: your background, what you do, and what you are looking for.]</p>
+  </section>
+
+  <section id="experience" aria-labelledby="experience-h">
+    <h2 id="experience-h">Experience</h2>
+    <article class="job">
+      <h3>[Job title]</h3>
+      <p class="company">[Company]</p>
+      <p class="date">[Start] – [End]</p>
+      <p>[What you did and the results you achieved.]</p>
+    </article>
+    <article class="job">
+      <h3>[Job title]</h3>
+      <p class="company">[Company]</p>
+      <p class="date">[Start] – [End]</p>
+      <p>[What you did and the results you achieved.]</p>
+    </article>
+  </section>
+
+  <section id="skills" aria-labelledby="skills-h">
+    <h2 id="skills-h">Skills</h2>
+    <ul class="skills">
+      <li>[Skill 1]</li>
+      <li>[Skill 2]</li>
+      <li>[Skill 3]</li>
+      <li>[Skill 4]</li>
+      <li>[Skill 5]</li>
+    </ul>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Contact</h2>
+    <ul class="contact">
+      <li><span aria-hidden="true">✉</span>[Email address]</li>
+      <li><span aria-hidden="true">☎</span>[Phone number]</li>
+      <li><span aria-hidden="true">⌖</span>[Location]</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
