@@ -1,4 +1,5 @@
 import contextlib
+import importlib.util
 import io
 import json
 import unittest
@@ -53,7 +54,7 @@ class ProfileScraperTests(unittest.TestCase):
         with patch.object(scrape_linkedin, "fetch_profile", return_value=html):
             stdout, stderr = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                result = scrape_linkedin.main()
+                result = scrape_linkedin.main([])
         self.assertEqual(result, 0)
         self.assertIsNone(json.loads(stdout.getvalue())["experience"])
         self.assertIsNone(json.loads(stdout.getvalue())["education"])
@@ -103,10 +104,54 @@ class ProfileScraperTests(unittest.TestCase):
         with patch.object(scrape_linkedin, "fetch_profile", side_effect=error):
             stdout, stderr = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                result = scrape_linkedin.main()
+                result = scrape_linkedin.main([])
         self.assertEqual(result, 1)
         self.assertEqual(stdout.getvalue(), "")
         self.assertIn("HTTP 999", stderr.getvalue())
+
+
+@unittest.skipUnless(importlib.util.find_spec("playwright"), "Playwright is not installed")
+class SignedInProfileTests(unittest.TestCase):
+    def test_extracts_visible_cards_and_detects_show_all(self):
+        from playwright.sync_api import sync_playwright
+
+        html = """
+        <main>
+          <section><h1>Example Person</h1>
+            <div class="text-body-medium break-words">Engineer</div>
+            <span class="text-body-small inline t-black--light break-words">Singapore</span>
+          </section>
+          <section><div id="about"></div>
+            <h2><span aria-hidden="true">About</span></h2>
+            <span aria-hidden="true">Introduction</span>
+          </section>
+          <section><div id="experience"></div><ul>
+            <li><span aria-hidden="true">Developer</span><span aria-hidden="true">Example Co</span>
+              <span class="visually-hidden">Duplicate accessible text</span>
+              <ul><li><span aria-hidden="true">2020 - Present</span></li></ul>
+            </li></ul>
+            <a href="/in/viknash/details/experience/">Show all experiences</a>
+          </section>
+          <section><div id="education"></div><ul>
+            <li><span aria-hidden="true">Example University</span></li>
+          </ul></section>
+        </main>
+        """
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.set_content(html)
+                profile = scrape_linkedin.parse_signed_in_profile(page)
+            finally:
+                browser.close()
+        self.assertEqual(profile["name"], "Example Person")
+        self.assertEqual(profile["headline"], "Engineer")
+        self.assertEqual(profile["location"], "Singapore")
+        self.assertEqual(profile["about"], "Introduction")
+        self.assertEqual(profile["experience"], [{"details": ["Developer", "Example Co", "2020 - Present"]}])
+        self.assertEqual(profile["education"], [{"details": ["Example University"]}])
+        self.assertEqual(profile["truncated_sections"], ["experience"])
 
 
 if __name__ == "__main__":

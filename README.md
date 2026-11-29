@@ -8,7 +8,7 @@ Personal resume website for viknash.com: a single static page (HTML, CSS and a l
 | `site/style.css` | Styles (purple dark/light themes via CSS variables, responsive, print layout). |
 | `site/script.js` | Mobile menu, scroll reveal, skill-bar animation, active nav link. |
 | `main.py` | Local preview server. |
-| `scrape_linkedin.py` | Fetches available public LinkedIn profile details as JSON. |
+| `scrape_linkedin.py` | Fetches LinkedIn profile details as JSON, publicly or after interactive sign-in. |
 | `CHANGELOG.md` | Record of changes, updated with every change. |
 
 ## Setup
@@ -33,7 +33,16 @@ python scrape_linkedin.py
 python scrape_linkedin.py > /path/outside/the/repo/profile.json
 ```
 
-The script fetches the public profile at `https://www.linkedin.com/in/viknash/` and prints JSON with the name, headline, location, about, experience and education when available. It uses only Python's standard library and does not sign in or use credentials. Missing or unrecognized sections are `null` and produce a warning on stderr; they do not necessarily mean there are no entries. LinkedIn can block automated requests (including HTTP 999), require sign-in, limit public visibility or change its markup; in those cases the script may fail or omit fields. For example, the current public page gates the combined experience and education section and may truncate the about text. Review the output before using it, and keep personal data outside the repository.
+The default mode fetches the public profile at `https://www.linkedin.com/in/viknash/` using only Python's standard library. To sign in first, run the following from an interactive terminal on a graphical desktop or with working X11 forwarding:
+
+```bash
+source .venv/bin/activate
+python scrape_linkedin.py --login > /path/outside/the/repo/profile.json
+```
+
+Sign in and complete any verification in the browser, then press Enter in the terminal. The browser uses a temporary session and closes after scraping; the script does not export credentials, cookies or browser profiles. Playwright normally removes its temporary browser files on exit. The signed-in mode requires Playwright and its Chromium browser (installed by `./setup.sh`). Its experience and education entries contain a `details` array of visible text from each card; grouped positions stay grouped. It reads the profile page, not the separate "show all" pages, and warns if entries may be omitted.
+
+Both modes print JSON with the name, headline, location, about, experience and education when available. Missing or unrecognized sections are `null` and produce a warning on stderr; they do not necessarily mean there are no entries. LinkedIn can block automated requests (including HTTP 999), require sign-in, limit visibility or change its markup; in those cases the script may fail or omit fields. Review the output before using it, and keep personal data outside the repository.
 
 ## Publishing
 

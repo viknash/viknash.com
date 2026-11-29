@@ -1,5 +1,6 @@
-"""Fetch the public LinkedIn profile and print the available details as JSON."""
+"""Fetch LinkedIn profile details as JSON, optionally after interactive sign-in."""
 
+import argparse
 import json
 import sys
 from dataclasses import dataclass, field
@@ -187,20 +188,121 @@ def fetch_profile():
         return response.read().decode(charset)
 
 
-def main():
+def parse_signed_in_profile(page):
+    profile = page.evaluate("""() => {
+        const main = document.querySelector('main');
+        if (!main) return null;
+        const text = node => node ? node.innerText.trim().replace(/\\s+/g, ' ') : null;
+        const heading = main.querySelector('h1');
+        const top = heading && heading.closest('section');
+        const section = name => {
+            const anchor = main.querySelector(`[id="${name}"]`);
+            return anchor && (anchor.closest('section') || (anchor.tagName === 'SECTION' ? anchor : null));
+        };
+        const visibleTexts = node => {
+            const spans = [...node.querySelectorAll('span[aria-hidden="true"]')]
+                .filter(span => !span.querySelector('span[aria-hidden="true"]'));
+            return spans.map(text).filter(Boolean);
+        };
+        const entries = name => {
+            const container = section(name);
+            if (!container) return null;
+            const items = [...container.querySelectorAll('li')].filter(item => {
+                const parentItem = item.parentElement.closest('li');
+                return !parentItem || !container.contains(parentItem);
+            });
+            const results = items.map(item => {
+                const details = visibleTexts(item);
+                return details.length ? {details} : null;
+            }).filter(Boolean);
+            return results.length ? results : null;
+        };
+        const aboutSection = section('about');
+        const aboutTexts = aboutSection
+            ? [...aboutSection.querySelectorAll('span[aria-hidden="true"]')]
+                .filter(span => !span.closest('h2, h3, button') && !span.querySelector('span[aria-hidden="true"]'))
+                .map(text).filter(Boolean)
+            : [];
+        return {
+            name: text(heading),
+            headline: text(top && top.querySelector('.text-body-medium.break-words')),
+            location: text(top && top.querySelector('.text-body-small.inline.t-black--light.break-words')),
+            about: aboutTexts.length ? aboutTexts.join(' ') : null,
+            experience: entries('experience'),
+            education: entries('education'),
+            truncated_sections: ['experience', 'education'].filter(name => {
+                const container = section(name);
+                return container && container.querySelector(`a[href*="/details/${name}"]`);
+            })
+        };
+    }""")
+    if not profile or not profile["name"]:
+        raise ValueError("Could not find the signed-in profile; LinkedIn may have changed its page or require sign-in.")
+    profile["profile_url"] = PROFILE_URL
+    return profile
+
+
+def fetch_signed_in_profile():
     try:
-        profile = parse_profile(fetch_profile())
+        from playwright.sync_api import Error as PlaywrightError, sync_playwright
+    except ImportError as exc:
+        raise RuntimeError("Playwright is required for --login; run ./setup.sh and activate .venv.") from exc
+
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=False)
+            try:
+                context = browser.new_context()
+                page = context.new_page()
+                page.goto("https://www.linkedin.com/login", wait_until="domcontentloaded")
+                print("Sign in in the browser, complete any verification, then press Enter here.", file=sys.stderr)
+                try:
+                    input()
+                except EOFError as exc:
+                    raise RuntimeError("Interactive stdin is required to confirm sign-in.") from exc
+                page.wait_for_selector("#global-nav, .global-nav", state="attached", timeout=10000)
+                page.goto(PROFILE_URL, wait_until="domcontentloaded")
+                page.wait_for_selector("main h1", state="visible", timeout=30000)
+                if urlparse(page.url).path.rstrip("/") != "/in/viknash":
+                    raise ValueError("LinkedIn redirected away from the requested signed-in profile.")
+                expand_about = page.locator("#about").locator("xpath=ancestor::section[1]").locator(
+                    "button.inline-show-more-text__button"
+                )
+                if expand_about.count() and expand_about.first.is_visible():
+                    expand_about.first.click()
+                return parse_signed_in_profile(page)
+            finally:
+                browser.close()
+    except PlaywrightError as exc:
+        raise RuntimeError(
+            "Browser sign-in or profile loading failed. Check your graphical display, "
+            f"complete sign-in, and ensure Playwright's Chromium is installed: {exc.message.splitlines()[0]}"
+        ) from exc
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--login", action="store_true", help="sign in manually in a visible Playwright browser")
+    args = parser.parse_args(argv)
+    try:
+        profile = fetch_signed_in_profile() if args.login else parse_profile(fetch_profile())
     except HTTPError as exc:
         print(f"LinkedIn returned HTTP {exc.code}; the public profile could not be fetched.", file=sys.stderr)
         return 1
-    except (URLError, TimeoutError, UnicodeError, LookupError, ValueError, OSError) as exc:
-        print(f"Could not retrieve or parse the public LinkedIn profile: {exc}", file=sys.stderr)
+    except (URLError, TimeoutError, UnicodeError, LookupError, ValueError, OSError, RuntimeError) as exc:
+        print(f"Could not retrieve or parse the LinkedIn profile: {exc}", file=sys.stderr)
         return 1
 
+    truncated = profile.pop("truncated_sections", [])
+    if truncated:
+        print(
+            f"Warning: the profile may show only some entries for: {', '.join(truncated)}.",
+            file=sys.stderr,
+        )
     missing = [section for section in ("experience", "education") if profile[section] is None]
     if missing:
         print(
-            f"Warning: could not find or parse public sections: {', '.join(missing)}.",
+            f"Warning: could not find or parse sections: {', '.join(missing)}.",
             file=sys.stderr,
         )
     print(json.dumps(profile, indent=2, ensure_ascii=False))

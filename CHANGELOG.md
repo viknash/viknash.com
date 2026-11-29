@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Added (LinkedIn sign-in)
+- Added an optional Playwright browser flow for manual LinkedIn sign-in before extracting visible profile details, without persisting the browser session.
+
 ### Added (LinkedIn)
 - Added a standard-library script to fetch available public LinkedIn profile details as JSON, with explicit errors for blocked requests and warnings for unavailable sections.
 
