@@ -1,0 +1,113 @@
+import contextlib
+import io
+import json
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import scrape_linkedin
+
+
+PROFILE_HTML = """
+<html><body>
+<h1 class="top-card-layout__title">Example Person</h1>
+<h2 class="top-card-layout__headline">Engineer</h2>
+<span class="top-card__subline-item">Singapore</span>
+<section class="summary"><p class="summary__text">Hello <b>world</b>.</p></section>
+<section class="experience"><ul>
+  <li><div class="profile-section-card">
+    <h3 class="profile-section-card__title">Developer</h3>
+    <h4 class="profile-section-card__subtitle">Example Co</h4>
+    <span class="date-range">2020 - Present</span>
+    <p class="profile-section-card__description">Builds things.</p>
+  </div></li>
+</ul></section>
+<section id="education"><ul>
+  <li><h3 class="profile-section-card__title">Example University</h3>
+    <h4 class="profile-section-card__subtitle">Computer Science</h4>
+    <span class="date-range">2016 - 2020</span>
+  </li>
+</ul></section>
+</body></html>
+"""
+
+
+class ProfileScraperTests(unittest.TestCase):
+    def test_extracts_public_profile_and_sections(self):
+        profile = scrape_linkedin.parse_profile(PROFILE_HTML)
+        self.assertEqual(profile["name"], "Example Person")
+        self.assertEqual(profile["headline"], "Engineer")
+        self.assertEqual(profile["location"], "Singapore")
+        self.assertEqual(profile["about"], "Hello world.")
+        self.assertEqual(profile["experience"], [{
+            "title": "Developer", "organization": "Example Co",
+            "dates": "2020 - Present", "description": "Builds things.",
+        }])
+        self.assertEqual(profile["education"], [{
+            "school": "Example University", "degree": "Computer Science",
+            "dates": "2016 - 2020", "description": None,
+        }])
+
+    def test_unavailable_sections_are_not_mistaken_for_empty_lists(self):
+        html = '<h1 class="top-card-layout__title">Example Person</h1><section class="experience"></section>'
+        with patch.object(scrape_linkedin, "fetch_profile", return_value=html):
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = scrape_linkedin.main()
+        self.assertEqual(result, 0)
+        self.assertIsNone(json.loads(stdout.getvalue())["experience"])
+        self.assertIsNone(json.loads(stdout.getvalue())["education"])
+        self.assertIn("experience, education", stderr.getvalue())
+
+    def test_current_public_layout_excludes_sign_in_and_blurred_content(self):
+        html = """
+        <h1 class="top-card-layout__title">Example Person</h1>
+        <div class="profile-info-subheader">
+          <span>Singapore</span><button>Contact Info</button>
+          <div class="contextual-sign-in-modal">Sign in</div>
+        </div>
+        <section class="core-section-container">
+          <h2 class="core-section-container__title">About</h2>
+          <div class="core-section-container__content">
+            <div>Visible introduction… <div class="sign-in-modal">Sign in to see more</div></div>
+          </div>
+        </section>
+        <section class="core-section-container">
+          <h2 class="core-section-container__title">Experience &amp; Education</h2>
+          <div class="blurred-overlay experience-education__list">
+            <li><h3>Gated content</h3></li>
+          </div>
+        </section>
+        """
+        profile = scrape_linkedin.parse_profile(html)
+        self.assertEqual(profile["location"], "Singapore")
+        self.assertEqual(profile["about"], "Visible introduction…")
+        self.assertIsNone(profile["experience"])
+        self.assertIsNone(profile["education"])
+
+    def test_challenge_page_fails(self):
+        with self.assertRaisesRegex(ValueError, "login or challenge"):
+            scrape_linkedin.parse_profile("<html><h1>Sign in</h1></html>")
+
+    def test_blurred_section_is_not_extracted(self):
+        html = """
+        <h1 class="top-card-layout__title">Example Person</h1>
+        <section class="experience"><div class="blurred-overlay"><ul>
+          <li><h3 class="profile-section-card__title">Gated content</h3></li>
+        </ul></div></section>
+        """
+        self.assertIsNone(scrape_linkedin.parse_profile(html)["experience"])
+
+    def test_http_block_returns_error_without_json(self):
+        error = HTTPError(scrape_linkedin.PROFILE_URL, 999, "blocked", {}, None)
+        with patch.object(scrape_linkedin, "fetch_profile", side_effect=error):
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = scrape_linkedin.main()
+        self.assertEqual(result, 1)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("HTTP 999", stderr.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

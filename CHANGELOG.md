@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Added (LinkedIn)
+- Added a standard-library script to fetch available public LinkedIn profile details as JSON, with explicit errors for blocked requests and warnings for unavailable sections.
+
 ### Changed (theme)
 - Replaced the green accent with a purple palette (dark: lavender `#a78bfa`; light: violet `#6d28d9`). All colours now come from CSS variables in `site/style.css`.
 - Added a dark/light mode button at the top right of the nav. It defaults to the system setting, remembers the choice in `localStorage`, and is applied before first paint to avoid a flash.
