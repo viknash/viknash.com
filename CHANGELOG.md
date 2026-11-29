@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Removed
+- Descriptions on the featured project cards; they now show only title, dates and up to three tags. Cards went back to a 2:3 ratio since they carry less text.
+
 ### Changed (About photo)
 - Replaced the initials placeholder with a portrait (`site/images/profile.jpg`), cropped to 4:5 and resized to 800x1000 from the 2.5 MB original, with metadata stripped (57 KB).
 

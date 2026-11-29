@@ -1060,7 +1060,7 @@ img {
    ============================================ */
 .project-card {
   position: relative;
-  aspect-ratio: 3 / 5;
+  aspect-ratio: 2 / 3;
   display: block;
 }
 
