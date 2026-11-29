@@ -2,6 +2,11 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## 2026-11-30
+
+### Changed (TMNT image)
+- AI-upscaled the TMNT: Turtles in Time Re-Shelled card image (Real-ESRGAN x4plus, run locally on CPU) from the 526x789 source crop to 720x1080, blended 50/50 with a sharpened conventional resize to avoid the model's painterly artefacts.
+
 ## 2026-11-29
 
 ### Changed (project artwork)
