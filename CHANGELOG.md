@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Changed (project artwork)
+- Replaced the box art on the Skull and Bones, Ghost Recon Phantoms, Worms 3D and TMNT Re-Shelled cards with logo-free key art / in-game screenshots, cropped to the card's 2:3 shape. Assassin's Creed (kept as requested) and Chuzzle (no better high-resolution image found) still use box art.
+
 ### Removed
 - Descriptions on the featured project cards; they now show only title, dates and up to three tags. Cards went back to a 2:3 ratio since they carry less text.
 
