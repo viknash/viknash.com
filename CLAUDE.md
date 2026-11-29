@@ -11,6 +11,12 @@ Personal resume website for viknash.com (static HTML, no build step).
 - Commit only. Push to GitLab (`origin`) only when the user asks.
 - Never amend or force-push without being asked.
 
+## Documentation and changelog after every prompt
+
+- After every prompt that changes the project, update the documentation to match (`README.md`, and this file if the workflow changed) in the same change. Don't leave docs describing old behaviour.
+- Maintain `CHANGELOG.md` (Keep a Changelog style: newest first, dated `YYYY-MM-DD`, grouped under Added / Changed / Fixed / Removed). Add an entry for every prompt that changes a file in this project.
+- Commit the code, documentation and changelog updates together in one commit per prompt, with a message that describes what changed and why.
+
 ## Credentials never go into git
 
 - Secrets (API keys, tokens, passwords, private keys, cookies, session or browser profiles, `.env`) live only in `.env` or the environment. `.env` is git-ignored; keep `.env.example` with variable names and empty values.

@@ -6,6 +6,7 @@ Personal resume website for viknash.com: a single static page, no build step and
 |---|---|
 | `site/index.html` | The whole site (HTML + inline CSS). Edit the `[placeholders]`. |
 | `main.py` | Local preview server. |
+| `CHANGELOG.md` | Record of changes, updated with every change. |
 
 ## Setup
 
