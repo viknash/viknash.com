@@ -1053,3 +1053,129 @@ img {
 .project-card__image img {
   object-position: center top;
 }
+
+/* ============================================
+   PROJECT CARDS: image-first, text in the bottom ~25%
+   ============================================ */
+.project-card {
+  position: relative;
+  aspect-ratio: 3 / 5;
+  display: block;
+}
+
+.projects__grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.project-card__image {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.project-card__image::after {
+  display: none;
+}
+
+.project-card__body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 56px 18px 14px;
+  background: linear-gradient(to top, rgba(var(--bg-rgb), 0.96) 62%, rgba(var(--bg-rgb), 0));
+  z-index: 2;
+}
+
+.project-card__header {
+  flex-direction: row;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.project-card__header h3 {
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.project-card__body > p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.project-card__tags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.tag {
+  white-space: nowrap;
+}
+
+/* Reveal the full text on hover / keyboard focus */
+.project-card:hover .project-card__body > p,
+.project-card:focus-within .project-card__body > p {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.project-card:hover .project-card__header h3 {
+  white-space: normal;
+}
+
+@media (max-width: 1024px) {
+  .projects__grid {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+  }
+
+  .project-card__header {
+    flex-direction: row;
+    gap: 12px;
+  }
+}
+
+@media print {
+  .project-card { aspect-ratio: auto; }
+  .project-card__image { position: static; height: 160px; }
+  .project-card__body { position: static; background: none; padding: 12px 0 0; }
+  .project-card__body > p { display: block; -webkit-line-clamp: unset; }
+}
+
+/* Card text: full title (wraps), date underneath, at most three tags */
+.project-card__header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.project-card__header h3,
+.project-card:hover .project-card__header h3 {
+  white-space: normal;
+  overflow: visible;
+}
+
+.project-card__tags .tag:nth-child(n+4) {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .project-card__header {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* Education sits on the alternate background band */
+.education {
+  background: var(--bg-secondary);
+}
+.education .timeline__marker { background: var(--bg-secondary); }

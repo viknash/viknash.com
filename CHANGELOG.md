@@ -4,6 +4,10 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Changed (education section, card layout)
+- Moved the three education entries out of the timeline into their own **Education** section (with a nav link); the work timeline is now titled "Work Experience".
+- Featured project cards are image-first: the cover art fills the card and the text (title, dates, two-line summary, up to three tags) sits in the bottom ~25-30%. The full summary shows on hover or keyboard focus.
+
 ### Changed (project images)
 - Featured project cards now show cover art, copied from `images/` into `site/images/` with web-friendly names (`.jfif` renamed to `.jpg`; they are standard JPEGs).
 - Replaced the Ghost Recon Online and Otherland cards with Worms 3D (GUE Tech, Oct 2013) and Chuzzle (eFlyte, Jul 2007).
