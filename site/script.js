@@ -1,4 +1,19 @@
 (() => {
+  // Dark / light theme toggle (initial theme is set by the inline script in <head>)
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  const syncThemeLabel = () => {
+    const light = root.getAttribute("data-theme") === "light";
+    themeBtn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+  };
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
   // Mobile nav toggle
   const toggle = document.getElementById("navToggle");
   const links = document.getElementById("navLinks");

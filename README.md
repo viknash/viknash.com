@@ -5,7 +5,7 @@ Personal resume website for viknash.com: a single static page (HTML, CSS and a l
 | Path | What it is |
 |---|---|
 | `site/index.html` | The page: nav, hero, about, projects, skills, experience, contact. Edit the `[placeholders]`. |
-| `site/style.css` | Styles (dark theme, responsive, print layout). |
+| `site/style.css` | Styles (purple dark/light themes via CSS variables, responsive, print layout). |
 | `site/script.js` | Mobile menu, scroll reveal, skill-bar animation, active nav link. |
 | `main.py` | Local preview server. |
 | `CHANGELOG.md` | Record of changes, updated with every change. |
@@ -23,7 +23,7 @@ source .venv/bin/activate
 python main.py                # http://127.0.0.1:8000/
 ```
 
-The page uses a dark theme, adapts to phones, and has a print stylesheet that hides the navigation (use the browser's Print / Save as PDF for a PDF resume).
+The page has a purple theme with a dark/light toggle (top right; follows the system setting until you choose, then remembers it), adapts to phones, and has a print stylesheet that hides the navigation (use the browser's Print / Save as PDF for a PDF resume).
 
 ## Publishing
 
