@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Changed (logo)
+- Nav and footer logo changed from "VN." to "VIK".
+
 ### Added (publication links)
 - An external-link icon to the right of each publication title that has a known page: Goodreads (2010 book, supplied by the owner), Amazon (Game Programming Gems 6), and ACM Digital Library (DIMEA '07, Computers in Entertainment 4(2), and the 2005 IE '05 paper). Links come from the LinkedIn export, checked against web search results.
 - No verified page was found for four 2005 papers (GDTW, ICT Seminar, Bump-Mapping in JAVA, GPU Normals), so they show no icon.
