@@ -1,136 +1,261 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Viknash - Resume</title>
-<meta name="description" content="Personal resume of Viknash.">
-<style>
-  :root {
-    --bg: #ffffff;
-    --text: #222222;
-    --muted: #5a5a5a;
-    --accent: #0b5cad;
-    --on-accent: #ffffff;
-    --border: #dcdcdc;
-    --header-bg: #f6f8fa;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #151515;
-      --text: #e8e8e8;
-      --muted: #a8a8a8;
-      --accent: #6cb4ff;
-      --on-accent: #0a1a2a;
-      --border: #3a3a3a;
-      --header-bg: #202020;
-    }
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    line-height: 1.6;
-    color: var(--text);
-    background: var(--bg);
-  }
-  .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
-  header {
-    background: var(--header-bg);
-    padding: 2rem 0;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-  }
-  h1 { font-size: 2.5rem; margin-bottom: 0.25rem; }
-  .title { font-size: 1.2rem; color: var(--accent); }
-  section { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
-  section:last-child { border-bottom: none; }
-  h2 {
-    color: var(--accent);
-    font-size: 1.4rem;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 2px solid var(--accent);
-  }
-  .about p { font-size: 1.05rem; }
-  .job { margin-bottom: 1.25rem; break-inside: avoid; }
-  .job h3 { font-size: 1.15rem; color: var(--accent); }
-  .company { font-style: italic; }
-  .date { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem; }
-  .skills { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .skills li {
-    background: var(--accent);
-    color: var(--on-accent);
-    padding: 0.3rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.9rem;
-  }
-  .contact { list-style: none; display: grid; gap: 0.5rem; }
-  .contact span[aria-hidden] { margin-right: 0.5rem; }
-  a { color: var(--accent); }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  @media (max-width: 600px) {
-    h1 { font-size: 2rem; }
-    .skills { justify-content: center; }
-  }
-  @media print {
-    :root { --bg: #fff; --text: #000; --muted: #444; --accent: #000; --on-accent: #000; --border: #999; --header-bg: #fff; }
-    body { font-size: 11pt; line-height: 1.4; }
-    header { padding: 0 0 0.5rem; }
-    section { padding: 0.8rem 0; }
-    .container { max-width: none; padding: 0; }
-    .skills li { background: none; border: 1px solid #000; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="[Name] - [Title]. Personal resume website.">
+  <title>[Name] | [Title]</title>
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}.skill-item__fill{width:var(--fill)}</style></noscript>
 </head>
 <body>
-<header>
-  <div class="container">
-    <h1>Viknash</h1>
-    <p class="title">[Your title]</p>
-  </div>
-</header>
 
-<main class="container">
-  <section id="about" class="about" aria-labelledby="about-h">
-    <h2 id="about-h">About</h2>
-    <p>[A short introduction: your background, what you do, and what you are looking for.]</p>
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav__container">
+      <a href="#home" class="nav__logo">VN<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero__bg"></div>
+    <div class="hero__content reveal">
+      <p class="hero__label">[Title] &bull; [Company]</p>
+      <h1 class="hero__title">[First name]<br><span class="accent">[Last name]</span></h1>
+      <p class="hero__tagline">[One-line tagline: what you do and what you are known for]</p>
+      <div class="hero__cta">
+        <a href="#projects" class="btn btn--primary">View My Work</a>
+        <a href="#contact" class="btn btn--outline">Get In Touch</a>
+      </div>
+    </div>
+    <div class="hero__scroll">
+      <span>Scroll</span>
+      <div class="hero__scroll-line"></div>
+    </div>
   </section>
 
-  <section id="experience" aria-labelledby="experience-h">
-    <h2 id="experience-h">Experience</h2>
-    <article class="job">
-      <h3>[Job title]</h3>
-      <p class="company">[Company]</p>
-      <p class="date">[Start] – [End]</p>
-      <p>[What you did and the results you achieved.]</p>
-    </article>
-    <article class="job">
-      <h3>[Job title]</h3>
-      <p class="company">[Company]</p>
-      <p class="date">[Start] – [End]</p>
-      <p>[What you did and the results you achieved.]</p>
-    </article>
+  <!-- About -->
+  <section class="section about" id="about">
+    <div class="container">
+      <h2 class="section__title reveal">About <span class="accent">Me</span></h2>
+      <div class="about__grid">
+        <div class="about__image reveal">
+          <!-- To use a photo: add images/profile.jpg and replace the initials div with <img src="images/profile.jpg" alt="[Name]" loading="lazy"> -->
+          <div class="about__photo-placeholder" style="--gradient: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460)">
+            <div class="about__initials" aria-hidden="true">VN</div>
+          </div>
+        </div>
+        <div class="about__text reveal">
+          <p>[A short introduction: your background, what you do, and what you are looking for.]</p>
+          <p>[A second paragraph: what drives you and the kind of problems you enjoy solving.]</p>
+          <div class="about__stats">
+            <div class="stat">
+              <span class="stat__number">[N]+</span>
+              <span class="stat__label">Years Experience</span>
+            </div>
+            <div class="stat">
+              <span class="stat__number">[N]+</span>
+              <span class="stat__label">Projects</span>
+            </div>
+            <div class="stat">
+              <span class="stat__number">[Company]</span>
+              <span class="stat__label">Current Employer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section id="skills" aria-labelledby="skills-h">
-    <h2 id="skills-h">Skills</h2>
-    <ul class="skills">
-      <li>[Skill 1]</li>
-      <li>[Skill 2]</li>
-      <li>[Skill 3]</li>
-      <li>[Skill 4]</li>
-      <li>[Skill 5]</li>
-    </ul>
+  <!-- Projects -->
+  <section class="section projects" id="projects">
+    <div class="container">
+      <h2 class="section__title reveal">Featured <span class="accent">Projects</span></h2>
+      <p class="section__subtitle reveal">[A selection of work you are proud of]</p>
+      <div class="projects__grid">
+        <article class="project-card reveal">
+          <div class="project-card__image" style="--gradient: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460)"></div>
+          <div class="project-card__body">
+            <div class="project-card__header">
+              <h3>[Project name]</h3>
+              <span class="project-card__date">[Start] &ndash; [End]</span>
+            </div>
+            <p>[One or two sentences: what the project was and what you did on it.]</p>
+            <div class="project-card__tags">
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+            </div>
+          </div>
+        </article>
+        <article class="project-card reveal">
+          <div class="project-card__image" style="--gradient: linear-gradient(135deg, #0d7377, #14b8a6, #0d7377)"></div>
+          <div class="project-card__body">
+            <div class="project-card__header">
+              <h3>[Project name]</h3>
+              <span class="project-card__date">[Start] &ndash; [End]</span>
+            </div>
+            <p>[One or two sentences: what the project was and what you did on it.]</p>
+            <div class="project-card__tags">
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+            </div>
+          </div>
+        </article>
+        <article class="project-card reveal">
+          <div class="project-card__image" style="--gradient: linear-gradient(135deg, #7b2cbf, #c77dff, #e0aaff)"></div>
+          <div class="project-card__body">
+            <div class="project-card__header">
+              <h3>[Project name]</h3>
+              <span class="project-card__date">[Start] &ndash; [End]</span>
+            </div>
+            <p>[One or two sentences: what the project was and what you did on it.]</p>
+            <div class="project-card__tags">
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+              <span class="tag">[Tag]</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
   </section>
 
-  <section id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Contact</h2>
-    <ul class="contact">
-      <li><span aria-hidden="true">✉</span>[Email address]</li>
-      <li><span aria-hidden="true">☎</span>[Phone number]</li>
-      <li><span aria-hidden="true">⌖</span>[Location]</li>
-    </ul>
+  <!-- Skills -->
+  <section class="section skills" id="skills">
+    <div class="container">
+      <h2 class="section__title reveal">Skills & <span class="accent">Expertise</span></h2>
+      <div class="skills__grid">
+        <div class="skill-group reveal">
+          <h3 class="skill-group__title">[Group 1]</h3>
+          <div class="skill-group__items">
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3 class="skill-group__title">[Group 2]</h3>
+          <div class="skill-group__items">
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3 class="skill-group__title">[Group 3]</h3>
+          <div class="skill-group__items">
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-item__name">[Skill]</span>
+              <div class="skill-item__bar"><div class="skill-item__fill" style="--fill: 80%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
-</main>
+
+  <!-- Experience Timeline -->
+  <section class="section experience" id="experience">
+    <div class="container">
+      <h2 class="section__title reveal">Experience & <span class="accent">Education</span></h2>
+      <div class="timeline">
+        <div class="timeline__item reveal">
+          <div class="timeline__marker"></div>
+          <div class="timeline__content">
+            <span class="timeline__date">[Start] &ndash; [End]</span>
+            <h3>[Job title]</h3>
+            <p class="timeline__company">[Company] &bull; [Location]</p>
+            <p>[What you did and the results you achieved.]</p>
+          </div>
+        </div>
+        <div class="timeline__item reveal">
+          <div class="timeline__marker"></div>
+          <div class="timeline__content">
+            <span class="timeline__date">[Start] &ndash; [End]</span>
+            <h3>[Job title]</h3>
+            <p class="timeline__company">[Company] &bull; [Location]</p>
+            <p>[What you did and the results you achieved.]</p>
+          </div>
+        </div>
+        <div class="timeline__item timeline__item--edu reveal">
+          <div class="timeline__marker"></div>
+          <div class="timeline__content">
+            <span class="timeline__date">[Start] &ndash; [End]</span>
+            <h3>[Degree]</h3>
+            <p class="timeline__company">[University] &bull; [Country]</p>
+            <p>[What you did and the results you achieved.]</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="contact__inner reveal">
+        <h2 class="section__title">[Closing headline] <span class="accent">[Highlight]</span></h2>
+        <p class="contact__text">[A sentence inviting people to get in touch.]</p>
+        <div class="contact__links">
+          <a href="[LinkedIn URL]" class="btn btn--primary" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:[email]" class="btn btn--outline">Email Me</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <p class="footer__logo">VN<span class="accent">.</span></p>
+        <p class="footer__copy">&copy; 2026 [Name]. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
