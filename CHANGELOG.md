@@ -4,6 +4,9 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Added (LinkedIn export)
+- Added local ZIP and CSV export import as an alternative to browser sign-in and CAPTCHA challenges.
+
 ### Added (LinkedIn sign-in)
 - Added an optional Playwright browser flow for manual LinkedIn sign-in before extracting visible profile details, without persisting the browser session.
 

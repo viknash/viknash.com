@@ -2,9 +2,12 @@ import contextlib
 import importlib.util
 import io
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
+from zipfile import ZipFile
 
 import scrape_linkedin
 
@@ -108,6 +111,65 @@ class ProfileScraperTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertEqual(stdout.getvalue(), "")
         self.assertIn("HTTP 999", stderr.getvalue())
+
+
+class ExportTests(unittest.TestCase):
+    def test_imports_nested_zip_and_preserves_multiline_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "export.zip"
+            with ZipFile(path, "w") as archive:
+                archive.writestr(
+                    "data/Profile.csv",
+                    "\ufeffFirst Name,Last Name,Headline,Geo Location,Summary\n"
+                    'Example,Person,Engineer,Singapore,"First line\nSecond line"\n',
+                )
+                archive.writestr(
+                    "data/Positions.csv",
+                    'Company Name,Title,Started On,Finished On,Description\n'
+                    'Example Co,Developer,Jan 2020,,"Built, tested"\n',
+                )
+                archive.writestr(
+                    "data/Education.csv",
+                    "School Name,Degree Name,Start Date,End Date,Notes,Activities\n"
+                    "Example University,BSc,2016,2020,Studies,Club\n",
+                )
+            result = scrape_linkedin.parse_export(path)
+        self.assertEqual(result["name"], "Example Person")
+        self.assertEqual(result["about"], "First line\nSecond line")
+        self.assertEqual(result["experience"][0]["organization"], "Example Co")
+        self.assertEqual(result["experience"][0]["dates"], "Jan 2020")
+        self.assertEqual(result["experience"][0]["description"], "Built, tested")
+        self.assertEqual(result["education"][0]["school"], "Example University")
+        self.assertEqual(result["education"][0]["degree"], "BSc")
+        self.assertEqual(result["education"][0]["dates"], "2016 - 2020")
+        self.assertEqual(result["education"][0]["source_fields"]["Activities"], "Club")
+        self.assertEqual(result["missing_export_files"], [])
+
+    def test_partial_extracted_directory_reports_missing_and_empty_sections(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "Positions.csv").write_text("Company Name,Title\n", encoding="utf-8")
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = scrape_linkedin.main(["--export", directory])
+        self.assertEqual(result, 0)
+        self.assertEqual(json.loads(stdout.getvalue())["experience"], [])
+        self.assertIsNone(json.loads(stdout.getvalue())["education"])
+        self.assertIn("Profile.csv, Education.csv", stderr.getvalue())
+
+    def test_invalid_export_and_ambiguous_zip_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "No Profile.csv"):
+                scrape_linkedin.parse_export(directory)
+            path = Path(directory) / "export.zip"
+            with ZipFile(path, "w") as archive:
+                archive.writestr("a/Profile.csv", "First Name\nExample\n")
+                archive.writestr("b/Profile.csv", "First Name\nOther\n")
+            with self.assertRaisesRegex(ValueError, "multiple copies"):
+                scrape_linkedin.parse_export(path)
+        with self.assertRaisesRegex(ValueError, "unexpected number"):
+            scrape_linkedin.parse_export_csv(b"Title,Company Name\nDeveloper\n", "Positions.csv")
+        with self.assertRaisesRegex(ValueError, "no recognized columns"):
+            scrape_linkedin.parse_export_csv(b"Unrelated\nvalue\n", "Education.csv")
 
 
 @unittest.skipUnless(importlib.util.find_spec("playwright"), "Playwright is not installed")

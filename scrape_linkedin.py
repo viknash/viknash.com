@@ -1,13 +1,17 @@
-"""Fetch LinkedIn profile details as JSON, optionally after interactive sign-in."""
+"""Get LinkedIn profile details as JSON from the web or a data export."""
 
 import argparse
+import csv
+import io
 import json
 import sys
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
+from zipfile import BadZipFile, ZipFile
 
 
 PROFILE_URL = "https://www.linkedin.com/in/viknash/"
@@ -188,6 +192,110 @@ def fetch_profile():
         return response.read().decode(charset)
 
 
+def parse_export_csv(data, filename):
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
+    try:
+        if not reader.fieldnames or any(not name.strip() for name in reader.fieldnames):
+            raise ValueError(f"{filename} has no valid CSV header.")
+        reader.fieldnames = [name.strip() for name in reader.fieldnames]
+        columns = {name.casefold() for name in reader.fieldnames}
+        if len(columns) != len(reader.fieldnames):
+            raise ValueError(f"{filename} has duplicate CSV columns.")
+        expected = {
+            "Profile.csv": {"first name", "last name", "headline", "summary"},
+            "Positions.csv": {"title", "company name"},
+            "Education.csv": {"school name", "school"},
+        }
+        if not columns.intersection(expected[filename]):
+            raise ValueError(f"{filename} has no recognized columns.")
+        rows = list(reader)
+    except csv.Error as exc:
+        raise ValueError(f"Could not parse {filename}: {exc}") from exc
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError(f"{filename} contains a row with an unexpected number of columns.")
+    return rows
+
+
+def export_value(row, *names):
+    values = {key.casefold(): value.strip() for key, value in row.items()}
+    return next((values[name.casefold()] for name in names if values.get(name.casefold())), None)
+
+
+def export_dates(row):
+    start = export_value(row, "Started On", "Start Date")
+    end = export_value(row, "Finished On", "End Date")
+    return " - ".join(value for value in (start, end) if value) or None
+
+
+def parse_export(path):
+    path = Path(path)
+    filenames = ("Profile.csv", "Positions.csv", "Education.csv")
+    files = {}
+    if path.is_dir():
+        for filename in filenames:
+            file = path / filename
+            if file.is_file():
+                files[filename] = file.read_bytes()
+    else:
+        try:
+            with ZipFile(path) as archive:
+                for member in archive.infolist():
+                    if member.is_dir():
+                        continue
+                    for filename in filenames:
+                        if PurePosixPath(member.filename).name.casefold() == filename.casefold():
+                            if filename in files:
+                                raise ValueError(f"The archive contains multiple copies of {filename}.")
+                            files[filename] = archive.read(member)
+        except BadZipFile as exc:
+            raise ValueError("The export must be a LinkedIn ZIP archive or an extracted directory.") from exc
+    if not files:
+        raise ValueError("No Profile.csv, Positions.csv, or Education.csv found in the export.")
+    rows = {name: parse_export_csv(data, name) for name, data in files.items()}
+    profile_rows = rows.get("Profile.csv", [])
+    if len(profile_rows) > 1:
+        raise ValueError("Profile.csv contains more than one profile.")
+    profile = profile_rows[0] if profile_rows else {}
+    name = " ".join(
+        value for value in (export_value(profile, "First Name"), export_value(profile, "Last Name")) if value
+    ) or None
+
+    def entries(filename, education=False):
+        if filename not in rows:
+            return None
+        result = []
+        for row in rows[filename]:
+            if education:
+                details = {
+                    "school": export_value(row, "School Name", "School"),
+                    "degree": export_value(row, "Degree Name", "Degree"),
+                    "description": export_value(row, "Notes", "Description"),
+                }
+            else:
+                details = {
+                    "title": export_value(row, "Title"),
+                    "organization": export_value(row, "Company Name"),
+                    "description": export_value(row, "Description"),
+                }
+            result.append({
+                **details,
+                "dates": export_dates(row),
+                "source_fields": row,
+            })
+        return result
+
+    return {
+        "profile_url": export_value(profile, "Public Profile URL"),
+        "name": name,
+        "headline": export_value(profile, "Headline"),
+        "location": export_value(profile, "Geo Location", "Location"),
+        "about": export_value(profile, "Summary"),
+        "experience": entries("Positions.csv"),
+        "education": entries("Education.csv", education=True),
+        "missing_export_files": [filename for filename in filenames if filename not in files],
+    }
+
+
 def parse_signed_in_profile(page):
     profile = page.evaluate("""() => {
         const main = document.querySelector('main');
@@ -282,10 +390,17 @@ def fetch_signed_in_profile():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--login", action="store_true", help="sign in manually in a visible Playwright browser")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--login", action="store_true", help="sign in manually in a visible Playwright browser")
+    mode.add_argument("--export", metavar="PATH", help="read a LinkedIn ZIP export or extracted directory")
     args = parser.parse_args(argv)
     try:
-        profile = fetch_signed_in_profile() if args.login else parse_profile(fetch_profile())
+        if args.export:
+            profile = parse_export(args.export)
+        elif args.login:
+            profile = fetch_signed_in_profile()
+        else:
+            profile = parse_profile(fetch_profile())
     except HTTPError as exc:
         print(f"LinkedIn returned HTTP {exc.code}; the public profile could not be fetched.", file=sys.stderr)
         return 1
@@ -299,6 +414,11 @@ def main(argv=None):
             f"Warning: the profile may show only some entries for: {', '.join(truncated)}.",
             file=sys.stderr,
         )
+    missing_files = profile.pop("missing_export_files", [])
+    if missing_files:
+        print(f"Warning: export does not contain: {', '.join(missing_files)}.", file=sys.stderr)
+    if args.export and not profile["name"]:
+        print("Warning: the export does not contain a recognized profile name.", file=sys.stderr)
     missing = [section for section in ("experience", "education") if profile[section] is None]
     if missing:
         print(

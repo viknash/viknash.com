@@ -28,6 +28,16 @@ The page has a purple theme with a dark/light toggle (top right; follows the sys
 
 ## LinkedIn profile data
 
+To avoid browser automation, request your data in LinkedIn: **Settings & Privacy > Data Privacy > Download your data**. Select Profile, Positions and Education (or the full archive), request it and download the ZIP when LinkedIn emails you. See [LinkedIn's instructions](https://www.linkedin.com/help/linkedin/answer/a1339364). Keep the ZIP and its contents outside this repository; they may contain sensitive information.
+
+```bash
+python3 scrape_linkedin.py --export /path/to/linkedin-export.zip > /path/outside/the/repo/profile.json
+```
+
+`--export` also accepts an extracted directory containing `Profile.csv`, `Positions.csv` and `Education.csv`. It runs locally without signing in or making network requests. Missing files are reported and their sections are `null`; an empty CSV section is `[]`. Experience and education entries include their original CSV columns in `source_fields`, so fields that do not map to the common JSON keys are retained. The export may not contain the profile URL or every field shown on LinkedIn.
+
+Alternatively, fetch the public profile:
+
 ```bash
 python scrape_linkedin.py
 python scrape_linkedin.py > /path/outside/the/repo/profile.json
