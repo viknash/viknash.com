@@ -5,7 +5,7 @@ All notable changes to this project are recorded here, newest first.
 ## 2026-11-30
 
 ### Added (custom domain)
-- `site/CNAME` and GitHub Pages custom domain set to `viknash.com`. The domain was first released from the old `viknash/web` Pages site (its `www.viknash.com` setting was cleared; that site is still at https://viknash.github.io/web/). DNS records are documented in the README.
+- `site/CNAME` and GitHub Pages custom domain set to `viknash.com`. The domain was first released from the old `viknash/web` Pages site (its `www.viknash.com` setting was cleared; that site is still at https://viknash.github.io/web/). DNS records are documented in the README. After the Cloudflare DNS change, GitHub issued the Let's Encrypt certificate and HTTPS is enforced; https://viknash.com serves the site and http redirects to https.
 
 ### Changed (TMNT image)
 - AI-upscaled the TMNT: Turtles in Time Re-Shelled card image (Real-ESRGAN x4plus, run locally on CPU) from the 526x789 source crop to 720x1080, blended 50/50 with a sharpened conventional resize to avoid the model's painterly artefacts.
