@@ -27,4 +27,4 @@ The page uses a dark theme, adapts to phones, and has a print stylesheet that hi
 
 ## Publishing
 
-`site/` is the folder to deploy (GitLab Pages, Cloudflare Pages, or any static host). No hosting is configured yet.
+`site/` is the folder to deploy. The public repo is https://github.com/viknash/viknash.com (remote `github`); pushing to `main` runs `.github/workflows/pages.yml`, which publishes `site/` to GitHub Pages. GitLab (`origin`) stays the private working copy.
