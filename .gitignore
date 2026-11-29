@@ -4,3 +4,5 @@ __pycache__/
 .env
 *.log
 .vscode/
+data/
+Basic_LinkedInDataExport_*.zip*

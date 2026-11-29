@@ -8,6 +8,8 @@ Personal resume website for viknash.com: a single static page (HTML, CSS and a l
 | `site/style.css` | Styles (purple dark/light themes via CSS variables, responsive, print layout). |
 | `site/script.js` | Mobile menu, scroll reveal, skill-bar animation, active nav link. |
 | `main.py` | Local preview server. |
+| `scrape_linkedin.py` | Turns a LinkedIn data export into JSON: `python scrape_linkedin.py --export data/<export>.zip > data/profile.json`. |
+| `data/` | Git-ignored: the raw LinkedIn export and `profile.json` (personal data, never committed). |
 | `scrape_linkedin.py` | Fetches LinkedIn profile details as JSON, publicly or after interactive sign-in. |
 | `CHANGELOG.md` | Record of changes, updated with every change. |
 

@@ -4,6 +4,14 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Changed (content from LinkedIn)
+- Populated `site/index.html` from the LinkedIn data export (via `scrape_linkedin.py --export`): name, headline, about, six featured titles, skills, 15 positions, 3 education entries and selected publications. Skill bars were replaced by tags because the export has no proficiency data.
+- Added a Publications section and nav link.
+- Contact buttons link to LinkedIn and GitHub only; no email address or phone number is published.
+
+### Added (tooling)
+- `scrape_linkedin.py` (reads a LinkedIn export zip/folder and prints profile JSON). The export and generated JSON live in `data/`, which is git-ignored because they contain personal details.
+
 ### Added (LinkedIn export)
 - Added local ZIP and CSV export import as an alternative to browser sign-in and CAPTCHA challenges.
 
