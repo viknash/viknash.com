@@ -4,6 +4,10 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-29
 
+### Changed (project images)
+- Featured project cards now show cover art, copied from `images/` into `site/images/` with web-friendly names (`.jfif` renamed to `.jpg`; they are standard JPEGs).
+- Replaced the Ghost Recon Online and Otherland cards with Worms 3D (GUE Tech, Oct 2013) and Chuzzle (eFlyte, Jul 2007).
+
 ### Changed (content from LinkedIn)
 - Populated `site/index.html` from the LinkedIn data export (via `scrape_linkedin.py --export`): name, headline, about, six featured titles, skills, 15 positions, 3 education entries and selected publications. Skill bars were replaced by tags because the export has no proficiency data.
 - Added a Publications section and nav link.

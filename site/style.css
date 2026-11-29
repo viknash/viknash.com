@@ -1048,3 +1048,8 @@ img {
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
+
+/* Box art is portrait: keep the top (title) visible in the card crop */
+.project-card__image img {
+  object-position: center top;
+}

@@ -6,6 +6,7 @@ Personal resume website for viknash.com: a single static page (HTML, CSS and a l
 |---|---|
 | `site/index.html` | The page: nav, hero, about, projects, skills, experience, contact. Edit the `[placeholders]`. |
 | `site/style.css` | Styles (purple dark/light themes via CSS variables, responsive, print layout). |
+| `site/images/` | Cover art for the featured project cards. |
 | `site/script.js` | Mobile menu, scroll reveal, skill-bar animation, active nav link. |
 | `main.py` | Local preview server. |
 | `scrape_linkedin.py` | Turns a LinkedIn data export into JSON: `python scrape_linkedin.py --export data/<export>.zip > data/profile.json`. |
