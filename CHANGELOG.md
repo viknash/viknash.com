@@ -4,8 +4,8 @@ All notable changes to this project are recorded here, newest first.
 
 ## 2026-11-30
 
-### Added (custom domain)
-- `site/CNAME` and GitHub Pages custom domain set to `viknash.com`; README documents the Cloudflare DNS records.
+### Custom domain (pending)
+- Attempted to point GitHub Pages at `viknash.com`; GitHub rejected it because `www.viknash.com` is already attached to the `viknash/web` repo (and the apex currently redirects to hobbiz.com). The `site/CNAME` file was removed again; nothing about the live domain changed. Waiting on a decision.
 
 ### Changed (TMNT image)
 - AI-upscaled the TMNT: Turtles in Time Re-Shelled card image (Real-ESRGAN x4plus, run locally on CPU) from the 526x789 source crop to 720x1080, blended 50/50 with a sharpened conventional resize to avoid the model's painterly artefacts.

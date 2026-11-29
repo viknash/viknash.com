@@ -60,7 +60,3 @@ Both modes print JSON with the name, headline, location, about, experience and e
 ## Publishing
 
 `site/` is the folder to deploy. The public repo is https://github.com/viknash/viknash.com (remote `github`); pushing to `main` runs `.github/workflows/pages.yml`, which publishes `site/` to GitHub Pages. GitLab (`origin`) stays the private working copy.
-
-### Custom domain (viknash.com)
-
-`site/CNAME` and the repo's Pages setting point GitHub Pages at `viknash.com`. DNS is on Cloudflare: four A records for `@` (`185.199.108.153`, `.109.153`, `.110.153`, `.111.153`) and a CNAME `www` -> `viknash.github.io`, all set to DNS only until GitHub has issued the HTTPS certificate. If you later proxy them (orange cloud), set Cloudflare SSL/TLS to **Full**, not Flexible.
